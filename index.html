@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101311"><meta name="description" content="Умное расписание уроков, задач и транспорта">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Моё расписание</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">М<span>Д</span></div><div><h1>Моё расписание</h1><p id="todayLine">Твой учебный день</p></div></div>
+  <div class="top-actions"><button class="icon-btn" id="themeBtn" title="Сменить тему">◐</button><button class="icon-btn" id="settingsBtn" title="Настройки">⚙</button></div>
+</header>
+<section class="hero">
+  <div class="hero-left"><div class="eyebrow"><span class="live-dot"></span><span id="statusText">ЗАГРУЗКА ДНЯ</span></div><h2 id="heroTitle">Твой день,<br><em>под контролем.</em></h2><p id="heroSub">Все важное — в одном месте.</p>
+    <div class="countdown-wrap"><div><small id="countLabel">ДО СЛЕДУЮЩЕГО УРОКА</small><strong id="countdown">--:--:--</strong></div><div class="count-badge" id="countBadge">—</div></div>
+  </div>
+  <div class="hero-ring"><div class="ring-inner"><span id="progressNum">0%</span><small>ДЕНЬ</small></div><svg viewBox="0 0 160 160"><circle class="ring-bg" cx="80" cy="80" r="68"/><circle class="ring-progress" id="ringProgress" cx="80" cy="80" r="68"/></svg></div>
+</section>
+<nav class="day-tabs" id="dayTabs"></nav>
+<main class="grid">
+  <section class="panel schedule-panel">
+    <div class="panel-head"><div><span class="section-kicker">ПЛАН НА ДЕНЬ</span><h3>Расписание</h3></div><button class="small-btn" id="addLesson">＋ Урок</button></div>
+    <div class="lesson-list" id="lessonList"></div>
+    <div class="empty" id="emptyLessons" hidden><div class="empty-icon">◷</div><b>День пока свободен</b><p>Добавь уроки, чтобы виджет начал считать время.</p><button class="small-btn" onclick="document.getElementById('addLesson').click()">Добавить первый урок</button></div>
+  </section>
+  <section class="side-column">
+    <section class="panel next-panel"><div class="panel-head"><div><span class="section-kicker">СЛЕДУЮЩЕЕ СОБЫТИЕ</span><h3 id="nextHeading">Следующий урок</h3></div><span class="pill green" id="nextPill">Скоро</span></div><div class="next-card" id="nextCard"></div></section>
+    <section class="panel tasks-panel"><div class="panel-head"><div><span class="section-kicker">НЕ ЗАБУДЬ</span><h3>Домашние задания</h3></div><button class="icon-btn tiny" id="addTask">＋</button></div><div id="taskList" class="task-list"></div><div class="task-foot"><span id="taskSummary">0 выполнено</span><button class="text-btn" id="clearDone">Очистить выполненные</button></div></section>
+  </section>
+  <section class="panel transport-panel"><div class="panel-head"><div><span class="section-kicker">ДОРОГА</span><h3>Транспорт</h3></div><button class="small-btn" id="editTransport">Изменить</button></div><div class="transport-info"><div class="transport-icon">↗</div><div class="transport-main"><b id="busName">Мой маршрут</b><span id="busMeta">Введи время отправления</span></div><div class="transport-time"><small>ВЫХОД</small><strong id="busTime">—:—</strong></div></div><p class="muted-note">Время автобуса задаётся вручную. Реальное прибытие не отслеживается.</p></section>
+  <section class="panel focus-panel"><div class="panel-head"><div><span class="section-kicker">ФОКУС</span><h3>Время для себя</h3></div><span class="pill">25 / 5</span></div><div class="focus-content"><div class="focus-clock" id="focusClock">25:00</div><div class="focus-actions"><button class="primary-btn" id="focusStart">▶ Начать</button><button class="small-btn" id="focusReset">↺</button></div></div><p class="muted-note">Короткая сессия концентрации без отвлечений.</section>
+</main>
+<footer><span>МОЁ РАСПИСАНИЕ <b>·</b> ТВОЙ РИТМ</span><button id="exportBtn" class="text-btn">Экспорт данных ↗</button><label class="text-btn import-label">Импорт<input type="file" id="importFile" accept=".json" hidden></label></footer>
+</div>
+<dialog id="lessonDialog"><form method="dialog" id="lessonForm"><div class="modal-head"><h3 id="lessonModalTitle">Новый урок</h3><button class="icon-btn" value="cancel">×</button></div><input type="hidden" id="lessonId"><label>Предмет<input id="subject" required placeholder="Например, Алгебра"></label><div class="form-row"><label>Начало<input type="time" id="start" required></label><label>Конец<input type="time" id="end" required></label></div><div class="form-row"><label>Кабинет<input id="room" placeholder="204"></label><label>Учитель<input id="teacher" placeholder="Фамилия"></label></div><label>День недели<select id="lessonDay"></select></label><label>Тип недели<select id="weekType"><option value="all">Каждая неделя</option><option value="odd">Нечётная</option><option value="even">Чётная</option></select></label><div class="modal-actions"><button type="button" class="danger-btn" id="deleteLesson" hidden>Удалить</button><button class="primary-btn" value="save">Сохранить</button></div></form></dialog>
+<dialog id="taskDialog"><form method="dialog" id="taskForm"><div class="modal-head"><h3>Домашнее задание</h3><button class="icon-btn" value="cancel">×</button></div><label>Что нужно сделать?<input id="taskText" required placeholder="Решить упражнения 5–8"></label><label>Предмет<input id="taskSubject" placeholder="Алгебра"></label><label>Срок<input type="date" id="taskDate"></label><div class="modal-actions"><button class="primary-btn" value="save">Добавить</button></div></form></dialog>
+<dialog id="transportDialog"><form method="dialog" id="transportForm"><div class="modal-head"><h3>Мой транспорт</h3><button class="icon-btn" value="cancel">×</button></div><label>Название маршрута<input id="transportTitle" placeholder="Автобус 12"></label><div class="form-row"><label>Время выхода<input type="time" id="transportTime"></label><label>Остановка<input id="transportStop" placeholder="Моя остановка"></label></div><label>Примечание<input id="transportNote" placeholder="Идти 7 минут"></label><div class="modal-actions"><button class="primary-btn" value="save">Сохранить</button></div></form></dialog>
+<dialog id="settingsDialog"><form method="dialog"><div class="modal-head"><h3>Настройки</h3><button class="icon-btn" value="cancel">×</button></div><label>Имя для приветствия<input id="userName" placeholder="Ученик"></label><label>Номер учебной недели<select id="weekNumber"><option value="1">Нечётная</option><option value="2">Чётная</option></select></label><p class="muted-note">Данные хранятся в этом браузере на устройстве. Для уведомлений и установки как приложения открой сайт через HTTPS.</p><div class="modal-actions"><button class="primary-btn" value="save">Готово</button></div></form></dialog>
+<script src="app.js"></script>
+</body></html>
